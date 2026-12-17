@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-17T00:00:00Z",
+  "videos": [
+    {
+      "id": "vid_bbb_mp4",
+      "title": "Big Buck Bunny (Open Movie - Direct MP4)",
+      "description": "Blender Foundation open-source animated short film demonstrating direct HTML5 MP4 streaming with native controls and playback speed.",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "platform": "mp4",
+      "source_id": "BigBuckBunny.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+      "category": "documentary",
+      "tags": ["animation", "blender", "open-source", "hd"],
+      "duration": "09:56",
+      "created_at": "2026-12-10T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z"
+    },
+    {
+      "id": "vid_sintel_yt",
+      "title": "Big Buck Bunny 60fps (YouTube IFrame Player)",
+      "description": "Blender Foundation open movie streamed through the embedded YouTube IFrame Player API with speed, volume, and autoplay support.",
+      "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+      "platform": "youtube",
+      "source_id": "YE7VzlLtp-4",
+      "thumbnail": "https://i.ytimg.com/vi/YE7VzlLtp-4/hqdefault.jpg",
+      "category": "tech",
+      "tags": ["blender", "3d", "animation", "youtube"],
+      "duration": "09:56",
+      "created_at": "2026-12-11T12:30:00Z",
+      "updated_at": "2026-12-11T12:30:00Z"
+    },
+    {
+      "id": "vid_elephants_mp4",
+      "title": "Elephants Dream (Open Movie - Direct MP4)",
+      "description": "The world's first open movie made primarily with Blender. Great test stream for adaptive playback and recommendations.",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+      "platform": "mp4",
+      "source_id": "ElephantsDream.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg",
+      "category": "documentary",
+      "tags": ["blender", "open-source", "sci-fi", "animation"],
+      "duration": "10:53",
+      "created_at": "2026-12-12T15:00:00Z",
+      "updated_at": "2026-12-12T15:00:00Z"
+    },
+    {
+      "id": "vid_tears_mp4",
+      "title": "Tears of Steel (VFX Showcase - Direct MP4)",
+      "description": "Live-action and CGI science-fiction short film produced by the Blender Institute in Amsterdam.",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+      "platform": "mp4",
+      "source_id": "TearsOfSteel.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg",
+      "category": "tech",
+      "tags": ["vfx", "cgi", "blender", "sci-fi"],
+      "duration": "12:14",
+      "created_at": "2026-12-14T09:15:00Z",
+      "updated_at": "2026-12-14T09:15:00Z"
+    },
+    {
+      "id": "vid_sintel_mp4",
+      "title": "Sintel (Fantasy Short Film - Direct MP4)",
+      "description": "An independently produced fantasy short film by the Blender Foundation featuring rich storytelling and soundtrack.",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+      "platform": "mp4",
+      "source_id": "Sintel.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg",
+      "category": "music",
+      "tags": ["soundtrack", "fantasy", "blender", "cinema"],
+      "duration": "14:48",
+      "created_at": "2026-12-15T18:20:00Z",
+      "updated_at": "2026-12-15T18:20:00Z"
+    },
+    {
+      "id": "vid_bbb_vimeo",
+      "title": "Big Buck Bunny (Vimeo Embedded Player)",
+      "description": "Vimeo player integration sample demonstrating multi-platform support in MyTube's watch page.",
+      "url": "https://vimeo.com/1084537",
+      "platform": "vimeo",
+      "source_id": "1084537",
+      "thumbnail": "",
+      "category": "education",
+      "tags": ["vimeo", "animation", "demo", "3d"],
+      "duration": "09:56",
+      "created_at": "2026-12-16T14:00:00Z",
+      "updated_at": "2026-12-16T14:00:00Z"
+    }
+  ]
+}

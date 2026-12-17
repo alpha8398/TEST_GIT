@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-17T00:00:00Z",
+  "categories": [
+    {
+      "id": "all",
+      "name": "All",
+      "slug": "all",
+      "is_system": true
+    },
+    {
+      "id": "tutorials",
+      "name": "Tutorials",
+      "slug": "tutorials",
+      "is_system": false
+    },
+    {
+      "id": "tech",
+      "name": "Technology",
+      "slug": "tech",
+      "is_system": false
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "slug": "music",
+      "is_system": false
+    },
+    {
+      "id": "documentary",
+      "name": "Documentary",
+      "slug": "documentary",
+      "is_system": false
+    },
+    {
+      "id": "education",
+      "name": "Education",
+      "slug": "education",
+      "is_system": false
+    }
+  ]
+}

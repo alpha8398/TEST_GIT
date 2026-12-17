@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – MyTube</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="no-sidebar">
+  <header class="navbar">
+    <div class="navbar-left">
+      <a href="index.html" class="brand-logo" aria-label="MyTube Home">
+        <span class="brand-mark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </span>
+        <span class="brand-text">My<span>Tube</span> Admin</span>
+      </a>
+    </div>
+
+    <div class="navbar-right">
+      <a href="index.html" class="nav-pill-btn">Back to Library</a>
+      <button type="button" id="admin-logout-btn" class="btn btn-danger btn-sm" style="display:none">Logout</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <main class="main-content">
+      <div class="admin-container">
+        <!-- Backend API Configuration Bar -->
+        <section class="panel" style="margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:end;gap:12px">
+          <div style="flex:1;min-width:240px">
+            <label for="api-base-input" class="form-label">Backend FastAPI Base URL (required for GitHub sync &amp; Admin auth)</label>
+            <input type="url" id="api-base-input" class="form-control" placeholder="http://127.0.0.1:8000" />
+          </div>
+          <button type="button" id="save-api-btn" class="btn btn-secondary">Save API URL</button>
+        </section>
+
+        <!-- Login Panel -->
+        <section id="admin-login-section" class="panel" style="max-width:460px;margin:32px auto">
+          <h2>Admin Sign In</h2>
+          <p style="color:var(--text-secondary);margin-top:0">Authenticate with your backend admin credentials to manage videos and sync changes to GitHub.</p>
+          <div id="login-status" class="status-banner"></div>
+          <form id="admin-login-form">
+            <div class="form-group">
+              <label for="admin-username" class="form-label">Username</label>
+              <input type="text" id="admin-username" class="form-control" required autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="admin-password" class="form-label">Password</label>
+              <input type="password" id="admin-password" class="form-control" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+          </form>
+        </section>
+
+        <!-- Authenticated Dashboard -->
+        <div id="admin-dashboard-section" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h1 style="margin:0;font-size:1.35rem">Library Management</h1>
+            <span style="color:var(--text-secondary)">Signed in as <strong id="admin-user-label">admin</strong></span>
+          </div>
+
+          <div class="admin-grid">
+            <!-- Add / Edit Video Form -->
+            <section class="panel">
+              <h2 id="video-form-heading">Add New Video</h2>
+              <div id="video-form-status" class="status-banner"></div>
+              <form id="video-form">
+                <div class="form-group">
+                  <label for="video-url" class="form-label">Video URL (YouTube, Google Drive, Vimeo, or Direct MP4)</label>
+                  <div style="display:flex;gap:8px">
+                    <input type="url" id="video-url" class="form-control" required placeholder="https://www.youtube.com/watch?v=..." />
+                    <button type="button" id="inspect-url-btn" class="btn btn-secondary" style="white-space:nowrap">Fetch Metadata</button>
+                  </div>
+                </div>
+                <div id="url-detection-feedback" class="status-banner"></div>
+
+                <div class="form-group">
+                  <label for="video-title" class="form-label">Title</label>
+                  <input type="text" id="video-title" class="form-control" required maxlength="200" />
+                </div>
+
+                <div class="form-group">
+                  <label for="video-description" class="form-label">Description</label>
+                  <textarea id="video-description" class="form-control" rows="3" maxlength="2000"></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="video-category" class="form-label">Category</label>
+                    <select id="video-category" class="form-control" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="video-duration" class="form-label">Duration (optional, e.g. 09:56)</label>
+                    <input type="text" id="video-duration" class="form-control" placeholder="10:30" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="video-thumbnail" class="form-label">Thumbnail URL (auto-filled for YouTube/Vimeo when available)</label>
+                  <input type="url" id="video-thumbnail" class="form-control" placeholder="https://..." />
+                </div>
+
+                <div class="form-group">
+                  <label for="video-tags" class="form-label">Tags (comma-separated)</label>
+                  <input type="text" id="video-tags" class="form-control" placeholder="tutorial, python, fastapi" />
+                </div>
+
+                <div style="display:flex;gap:10px">
+                  <button type="submit" id="submit-video-btn" class="btn btn-primary">Add Video &amp; Sync</button>
+                  <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display:none">Cancel Edit</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Live Preview & Category Management -->
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <section class="panel">
+                <h3>Live Video Preview</h3>
+                <div id="admin-preview-box" class="admin-preview-box">
+                  <span>Enter a video URL to preview playback</span>
+                </div>
+              </section>
+
+              <section class="panel">
+                <h3>Manage Categories</h3>
+                <form id="category-form" style="display:flex;gap:8px;margin-bottom:14px">
+                  <input type="text" id="new-category-name" class="form-control" placeholder="New category name..." required maxlength="40" />
+                  <button type="submit" class="btn btn-secondary" style="white-space:nowrap">Add Category</button>
+                </form>
+                <div id="manage-categories-list"></div>
+              </section>
+            </div>
+          </div>
+
+          <!-- Existing Videos Table -->
+          <section class="panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px">
+              <h2 style="margin:0">Existing Videos</h2>
+              <input type="search" id="manage-search-input" class="form-control" style="max-width:320px" placeholder="Search existing videos..." />
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Platform</th>
+                    <th>Category</th>
+                    <th>Tags</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="manage-videos-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog">
+      <h3 id="confirm-modal-title" style="margin-top:0">Confirm Action</h3>
+      <p id="confirm-modal-message" style="color:var(--text-secondary)"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-modal-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-modal-ok" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/url-parser.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/data-service.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
