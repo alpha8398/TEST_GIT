@@ -1,21 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T13:31:27Z",
+  "updated_at": "2026-12-17T13:33:19Z",
   "videos": [
-    {
-      "id": "vid_2c2fb0c8ed",
-      "title": "Dada Trailer | NBK | Kajal Aggarwal | Manchu Manoj | Gopichandh Malineni | Thaman",
-      "description": "",
-      "url": "https://youtu.be/xxscwO4JyFQ",
-      "platform": "youtube",
-      "source_id": "xxscwO4JyFQ",
-      "thumbnail": "https://i.ytimg.com/vi/xxscwO4JyFQ/hqdefault.jpg",
-      "category": "movies",
-      "tags": [],
-      "duration": "",
-      "created_at": "2026-12-17T13:31:27Z",
-      "updated_at": "2026-12-17T13:31:27Z"
-    },
     {
       "id": "vid_bbb_mp4",
       "title": "Big Buck Bunny (Open Movie - Direct MP4)",
