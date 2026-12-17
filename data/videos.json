@@ -1,7 +1,21 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T00:00:00Z",
+  "updated_at": "2026-12-17T13:31:27Z",
   "videos": [
+    {
+      "id": "vid_2c2fb0c8ed",
+      "title": "Dada Trailer | NBK | Kajal Aggarwal | Manchu Manoj | Gopichandh Malineni | Thaman",
+      "description": "",
+      "url": "https://youtu.be/xxscwO4JyFQ",
+      "platform": "youtube",
+      "source_id": "xxscwO4JyFQ",
+      "thumbnail": "https://i.ytimg.com/vi/xxscwO4JyFQ/hqdefault.jpg",
+      "category": "movies",
+      "tags": [],
+      "duration": "",
+      "created_at": "2026-12-17T13:31:27Z",
+      "updated_at": "2026-12-17T13:31:27Z"
+    },
     {
       "id": "vid_bbb_mp4",
       "title": "Big Buck Bunny (Open Movie - Direct MP4)",
@@ -11,7 +25,12 @@
       "source_id": "BigBuckBunny.mp4",
       "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
       "category": "documentary",
-      "tags": ["animation", "blender", "open-source", "hd"],
+      "tags": [
+        "animation",
+        "blender",
+        "open-source",
+        "hd"
+      ],
       "duration": "09:56",
       "created_at": "2026-12-10T10:00:00Z",
       "updated_at": "2026-12-10T10:00:00Z"
@@ -25,7 +44,12 @@
       "source_id": "YE7VzlLtp-4",
       "thumbnail": "https://i.ytimg.com/vi/YE7VzlLtp-4/hqdefault.jpg",
       "category": "tech",
-      "tags": ["blender", "3d", "animation", "youtube"],
+      "tags": [
+        "blender",
+        "3d",
+        "animation",
+        "youtube"
+      ],
       "duration": "09:56",
       "created_at": "2026-12-11T12:30:00Z",
       "updated_at": "2026-12-11T12:30:00Z"
@@ -39,7 +63,12 @@
       "source_id": "ElephantsDream.mp4",
       "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg",
       "category": "documentary",
-      "tags": ["blender", "open-source", "sci-fi", "animation"],
+      "tags": [
+        "blender",
+        "open-source",
+        "sci-fi",
+        "animation"
+      ],
       "duration": "10:53",
       "created_at": "2026-12-12T15:00:00Z",
       "updated_at": "2026-12-12T15:00:00Z"
@@ -53,7 +82,12 @@
       "source_id": "TearsOfSteel.mp4",
       "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg",
       "category": "tech",
-      "tags": ["vfx", "cgi", "blender", "sci-fi"],
+      "tags": [
+        "vfx",
+        "cgi",
+        "blender",
+        "sci-fi"
+      ],
       "duration": "12:14",
       "created_at": "2026-12-14T09:15:00Z",
       "updated_at": "2026-12-14T09:15:00Z"
@@ -67,7 +101,12 @@
       "source_id": "Sintel.mp4",
       "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg",
       "category": "music",
-      "tags": ["soundtrack", "fantasy", "blender", "cinema"],
+      "tags": [
+        "soundtrack",
+        "fantasy",
+        "blender",
+        "cinema"
+      ],
       "duration": "14:48",
       "created_at": "2026-12-15T18:20:00Z",
       "updated_at": "2026-12-15T18:20:00Z"
@@ -81,7 +120,12 @@
       "source_id": "1084537",
       "thumbnail": "",
       "category": "education",
-      "tags": ["vimeo", "animation", "demo", "3d"],
+      "tags": [
+        "vimeo",
+        "animation",
+        "demo",
+        "3d"
+      ],
       "duration": "09:56",
       "created_at": "2026-12-16T14:00:00Z",
       "updated_at": "2026-12-16T14:00:00Z"
