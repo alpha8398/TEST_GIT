@@ -87,6 +87,7 @@ def isolated_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("JWT_SECRET_KEY", "test-only-super-secret-jwt-signing-key-32bytes")
     monkeypatch.setenv("GITHUB_TOKEN", "")
     monkeypatch.setenv("TELEGRAM_AUTHORIZED_USER_IDS", "111222333")
+    monkeypatch.setenv("PRIVATE_LIBRARY", "false")
 
     storage = RepoStorage(project_root=tmp_path)
     service = VideoService(storage=storage)
@@ -295,3 +296,35 @@ async def test_telegram_bot_commands_and_authorization(isolated_workspace: Path)
     del_update = make_update(111222333)
     await bot.delete_command(del_update, ctx)
     assert "Deleted video 'vid_seed_2'" in del_update.message.reply_text.call_args.args[0]
+
+
+def test_private_library_requires_auth_for_reads(
+    isolated_workspace: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("PRIVATE_LIBRARY", "true")
+    client = TestClient(app)
+
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json()["private_library"] is True
+
+    # All library read endpoints must reject unauthenticated callers
+    for path in (
+        "/api/videos",
+        "/api/videos/vid_seed_1",
+        "/api/categories",
+        "/api/recommendations/vid_seed_1",
+    ):
+        resp = client.get(path)
+        assert resp.status_code == 401, f"Expected 401 for {path}, got {resp.status_code}"
+
+    # Login and verify reads succeed with Bearer token
+    login = client.post("/api/auth/login", json={"username": "admin", "password": "SecretPass123!"})
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    assert client.get("/api/videos", headers=headers).status_code == 200
+    assert client.get("/api/videos/vid_seed_1", headers=headers).status_code == 200
+    assert client.get("/api/categories", headers=headers).status_code == 200
+    assert client.get("/api/recommendations/vid_seed_1", headers=headers).status_code == 200

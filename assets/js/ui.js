@@ -234,11 +234,82 @@ window.MyTubeUI = (function () {
     return card;
   }
 
+  function syncNavbarAuth(isAuthenticated, onLogout) {
+    const logoutBtn = document.getElementById("navbar-logout-btn");
+    if (!logoutBtn) return;
+    logoutBtn.style.display = isAuthenticated ? "inline-flex" : "none";
+    logoutBtn.onclick = () => {
+      window.MyTubeData.logoutAdmin();
+      showToast("Signed out");
+      if (onLogout) onLogout();
+      else window.location.reload();
+    };
+  }
+
+  function renderLoginGate(containerEl, { onAuthenticated, errorMessage = "" } = {}) {
+    if (!containerEl) return;
+    const savedApi = window.MyTubeConfig.getApiBaseUrl();
+    containerEl.innerHTML = `
+      <section class="panel" style="max-width:460px;margin:36px auto">
+        <h2 style="margin-top:0">Private Library Sign In</h2>
+        <p style="color:var(--text-secondary);margin-top:0">
+          This MyTube library is restricted. Sign in with your Admin credentials to browse and watch uploaded videos.
+        </p>
+        <div id="gate-login-status" class="status-banner ${errorMessage ? "show error" : ""}">${escapeHtml(errorMessage)}</div>
+        <form id="gate-login-form">
+          <div class="form-group">
+            <label for="gate-api-url" class="form-label">Backend FastAPI URL</label>
+            <input type="url" id="gate-api-url" class="form-control" value="${escapeHtml(savedApi)}" placeholder="http://127.0.0.1:8000" required />
+          </div>
+          <div class="form-group">
+            <label for="gate-username" class="form-label">Admin Username</label>
+            <input type="text" id="gate-username" class="form-control" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="gate-password" class="form-label">Password</label>
+            <input type="password" id="gate-password" class="form-control" required autocomplete="current-password" />
+          </div>
+          <button type="submit" id="gate-submit-btn" class="btn btn-primary" style="width:100%">Unlock Library</button>
+        </form>
+      </section>
+    `;
+
+    const form = document.getElementById("gate-login-form");
+    const statusEl = document.getElementById("gate-login-status");
+    const submitBtn = document.getElementById("gate-submit-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.className = "status-banner";
+      statusEl.textContent = "";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+
+      try {
+        await window.MyTubeData.loginAdmin(
+          document.getElementById("gate-username").value,
+          document.getElementById("gate-password").value,
+          document.getElementById("gate-api-url").value
+        );
+        showToast("Library unlocked", "success");
+        if (onAuthenticated) await onAuthenticated();
+      } catch (err) {
+        statusEl.className = "status-banner show error";
+        statusEl.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Unlock Library";
+      }
+    });
+  }
+
   return {
     escapeHtml,
     showToast,
     initSidebarToggle,
     initSearchBar,
     renderVideoCard,
+    syncNavbarAuth,
+    renderLoginGate,
   };
 })();

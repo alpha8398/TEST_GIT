@@ -4,8 +4,6 @@
  * duplicate detection, video CRUD, and custom category management.
  */
 (function () {
-  const TOKEN_KEY = "mytube_admin_token";
-
   let videos = [];
   let categories = [];
   let editingVideoId = null;
@@ -54,12 +52,11 @@
   };
 
   function getToken() {
-    return sessionStorage.getItem(TOKEN_KEY) || "";
+    return window.MyTubeConfig.getAuthToken();
   }
 
   function setToken(token) {
-    if (token) sessionStorage.setItem(TOKEN_KEY, token);
-    else sessionStorage.removeItem(TOKEN_KEY);
+    window.MyTubeConfig.setAuthToken(token);
   }
 
   function getApiUrl(path) {

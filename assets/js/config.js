@@ -1,12 +1,16 @@
 /**
- * MyTube Frontend Configuration
- * Supports GitHub Pages static JSON fallback and configurable FastAPI backend URL.
+ * MyTube Frontend Configuration & Shared Auth Token Store
+ * In PRIVATE_LIBRARY_MODE, authentication is required on Home, Watch, and Admin pages.
  */
 window.MyTubeConfig = (function () {
   const API_STORAGE_KEY = "mytube_api_base_url";
+  const TOKEN_STORAGE_KEY = "mytube_admin_token";
 
   // Set your production FastAPI URL here before deploying to GitHub Pages (optional):
   const DEFAULT_PROD_API_URL = "";
+
+  // Require Admin JWT login before viewing or playing any videos
+  const PRIVATE_LIBRARY_MODE = true;
 
   function getDefaultApiBaseUrl() {
     const host = window.location.hostname;
@@ -33,9 +37,26 @@ window.MyTubeConfig = (function () {
     }
   }
 
+  function getAuthToken() {
+    return sessionStorage.getItem(TOKEN_STORAGE_KEY) || "";
+  }
+
+  function setAuthToken(token) {
+    if (token) sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  }
+
+  function clearAuthToken() {
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  }
+
   return {
+    PRIVATE_LIBRARY_MODE,
     getApiBaseUrl,
     setApiBaseUrl,
+    getAuthToken,
+    setAuthToken,
+    clearAuthToken,
     STATIC_VIDEOS_PATH: "data/videos.json",
     STATIC_CATEGORIES_PATH: "data/categories.json",
   };

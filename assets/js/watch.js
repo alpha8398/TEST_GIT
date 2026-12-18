@@ -138,8 +138,25 @@
               handleVideoEnded();
             }
           },
-          onError: () => {
-            window.MyTubeUI.showToast("YouTube video could not be embedded (restricted or unavailable).", "error");
+          onError: (event) => {
+            clearInterval(ytProgressTimer);
+            setInteractiveControlsEnabled(false, false);
+            const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+            const isAccessError = [100, 101, 150].includes(event.data);
+            const message = isAccessError
+              ? "YouTube does not allow embedding Private or embed-restricted videos. If this is your private video, open it directly on YouTube while signed in, or host it via Google Drive (Restricted) to play inside MyTube."
+              : "This YouTube video could not be loaded in the embedded player.";
+            els.playerStage.innerHTML = `
+              <div class="player-notice">
+                <h3>YouTube Playback Restricted</h3>
+                <p style="color:var(--text-secondary);max-width:500px">${window.MyTubeUI.escapeHtml(message)}</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                  <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open on YouTube</a>
+                  <a href="index.html" class="btn btn-secondary btn-sm">Back to Home</a>
+                </div>
+              </div>
+            `;
+            window.MyTubeUI.showToast("YouTube video cannot be embedded (private or restricted).", "error");
           },
         },
       });
@@ -371,6 +388,55 @@
       .join("");
   }
 
+  async function loadAndRenderWatch(videoId) {
+    const [videos, categories] = await Promise.all([
+      window.MyTubeData.loadVideos(true),
+      window.MyTubeData.loadCategories(true),
+    ]);
+    allVideos = videos;
+    categoryMap = Object.fromEntries(categories.map((c) => [c.id, c.name]));
+
+    const watchLayout = document.querySelector(".watch-layout");
+    if (watchLayout && watchLayout.style.display === "none") {
+      watchLayout.style.display = "";
+      const gateWrap = document.getElementById("watch-auth-gate");
+      if (gateWrap) gateWrap.remove();
+    }
+    window.MyTubeUI.syncNavbarAuth(true, () => showWatchGate(videoId));
+
+    currentVideo = allVideos.find((v) => v.id === videoId) || allVideos[0] || null;
+    if (!currentVideo) {
+      mountUnsupported("Video not found in library.");
+      els.videoTitle.textContent = "Video Not Found";
+      return;
+    }
+
+    window.MyTubeStorage.addToHistory(currentVideo.id);
+    updateSidebarBadges();
+
+    renderMetadata(currentVideo);
+    renderRecommendations();
+    bindPlayerControls();
+    mountPlayer(currentVideo);
+  }
+
+  function showWatchGate(videoId, errorMessage = "") {
+    window.MyTubeUI.syncNavbarAuth(false);
+    const watchLayout = document.querySelector(".watch-layout");
+    if (watchLayout) watchLayout.style.display = "none";
+
+    let gateWrap = document.getElementById("watch-auth-gate");
+    if (!gateWrap) {
+      gateWrap = document.createElement("div");
+      gateWrap.id = "watch-auth-gate";
+      document.querySelector(".main-content").prepend(gateWrap);
+    }
+    window.MyTubeUI.renderLoginGate(gateWrap, {
+      errorMessage,
+      onAuthenticated: () => loadAndRenderWatch(videoId),
+    });
+  }
+
   async function init() {
     window.MyTubeUI.initSidebarToggle();
     window.MyTubeUI.initSearchBar();
@@ -381,29 +447,13 @@
     const videoId = params.get("id");
 
     try {
-      const [videos, categories] = await Promise.all([
-        window.MyTubeData.loadVideos(),
-        window.MyTubeData.loadCategories(),
-      ]);
-      allVideos = videos;
-      categoryMap = Object.fromEntries(categories.map((c) => [c.id, c.name]));
-
-      currentVideo = allVideos.find((v) => v.id === videoId) || allVideos[0] || null;
-      if (!currentVideo) {
-        mountUnsupported("Video not found in library.");
-        els.videoTitle.textContent = "Video Not Found";
-        return;
-      }
-
-      window.MyTubeStorage.addToHistory(currentVideo.id);
-      updateSidebarBadges();
-
-      renderMetadata(currentVideo);
-      renderRecommendations();
-      bindPlayerControls();
-      mountPlayer(currentVideo);
+      await loadAndRenderWatch(videoId);
     } catch (err) {
-      mountUnsupported(`Unable to load video metadata: ${err.message}`);
+      if (err.code === "AUTH_REQUIRED") {
+        showWatchGate(videoId);
+      } else {
+        mountUnsupported(`Unable to load video metadata: ${err.message}`);
+      }
     }
   }
 

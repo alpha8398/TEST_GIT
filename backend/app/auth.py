@@ -110,6 +110,19 @@ def get_current_admin(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token.") from exc
 
 
+def is_private_library() -> bool:
+    return os.getenv("PRIVATE_LIBRARY", "false").strip().lower() in ("1", "true", "yes")
+
+
+def require_read_access(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+) -> str | None:
+    """Require admin JWT on read endpoints when PRIVATE_LIBRARY is enabled."""
+    if not is_private_library():
+        return None
+    return get_current_admin(credentials)
+
+
 if __name__ == "__main__":
     import getpass
 

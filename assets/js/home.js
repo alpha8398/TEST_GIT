@@ -143,6 +143,10 @@
   }
 
   function renderPage() {
+    if (window.MyTubeConfig.PRIVATE_LIBRARY_MODE && !window.MyTubeConfig.getAuthToken()) {
+      showGate();
+      return;
+    }
     updateSidebarBadges();
     els.mainSections.innerHTML = "";
     const state = window.MyTubeStorage.getState();
@@ -264,6 +268,29 @@
     });
   }
 
+  async function loadAndRenderLibrary() {
+    const [videos, categories] = await Promise.all([
+      window.MyTubeData.loadVideos(true),
+      window.MyTubeData.loadCategories(true),
+    ]);
+    allVideos = videos;
+    allCategories = categories;
+    window.MyTubeUI.syncNavbarAuth(true, showGate);
+    renderCategories();
+    renderPage();
+  }
+
+  function showGate(errorMessage = "") {
+    allVideos = [];
+    allCategories = [];
+    window.MyTubeUI.syncNavbarAuth(false);
+    if (els.categoryBar) els.categoryBar.style.display = "none";
+    window.MyTubeUI.renderLoginGate(els.mainSections, {
+      errorMessage,
+      onAuthenticated: loadAndRenderLibrary,
+    });
+  }
+
   async function init() {
     readQueryParams();
     window.MyTubeUI.initSidebarToggle();
@@ -277,21 +304,18 @@
     bindSidebarNav();
 
     try {
-      const [videos, categories] = await Promise.all([
-        window.MyTubeData.loadVideos(),
-        window.MyTubeData.loadCategories(),
-      ]);
-      allVideos = videos;
-      allCategories = categories;
-      renderCategories();
-      renderPage();
+      await loadAndRenderLibrary();
     } catch (err) {
-      els.mainSections.innerHTML = `
-        <div class="empty-state">
-          <h3>Unable to load video library</h3>
-          <p>${window.MyTubeUI.escapeHtml(err.message)}. Serve the project over HTTP (e.g. Live Server or Python http.server).</p>
-        </div>
-      `;
+      if (err.code === "AUTH_REQUIRED") {
+        showGate();
+      } else {
+        els.mainSections.innerHTML = `
+          <div class="empty-state">
+            <h3>Unable to load video library</h3>
+            <p>${window.MyTubeUI.escapeHtml(err.message)}</p>
+          </div>
+        `;
+      }
     }
 
     window.addEventListener("mytube:state-changed", updateSidebarBadges);

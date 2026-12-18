@@ -9,7 +9,7 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
-from .auth import authenticate_admin, create_access_token, get_current_admin
+from .auth import authenticate_admin, create_access_token, get_current_admin, is_private_library, require_read_access
 from .github_repo import GitHubConflictError, GitHubRateLimitError, RepoSyncError
 from .schemas import (
     AdminUserResponse,
@@ -81,6 +81,7 @@ async def health_check(service: VideoService = Depends(get_video_service)) -> di
     return {
         "status": "ok",
         "github_sync_enabled": service.storage.is_github_configured(),
+        "private_library": is_private_library(),
     }
 
 
@@ -109,6 +110,7 @@ async def auth_me(admin_user: str = Depends(get_current_admin)) -> AdminUserResp
 async def get_videos(
     q: str = Query(default="", max_length=200),
     category: str = Query(default="all", max_length=64),
+    _reader: str | None = Depends(require_read_access),
     service: VideoService = Depends(get_video_service),
 ) -> VideoListResponse:
     try:
@@ -121,6 +123,7 @@ async def get_videos(
 @app.get("/api/videos/{video_id}", response_model=VideoRecord)
 async def get_video(
     video_id: str,
+    _reader: str | None = Depends(require_read_access),
     service: VideoService = Depends(get_video_service),
 ) -> VideoRecord:
     try:
@@ -191,6 +194,7 @@ async def delete_video(
 
 @app.get("/api/categories", response_model=CategoryListResponse)
 async def get_categories(
+    _reader: str | None = Depends(require_read_access),
     service: VideoService = Depends(get_video_service),
 ) -> CategoryListResponse:
     try:
@@ -235,6 +239,7 @@ async def get_recommendations(
     video_id: str,
     history: Optional[str] = Query(default=None, description="Comma-separated watched video IDs"),
     limit: int = Query(default=8, ge=1, le=30),
+    _reader: str | None = Depends(require_read_access),
     service: VideoService = Depends(get_video_service),
 ) -> RecommendationResponse:
     try:
